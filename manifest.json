@@ -1,0 +1,17 @@
+{
+    "name": "Smart Soil Health Edge",
+    "short_name": "SoilSense",
+    "description": "Intelligent edge computing for Kerala soil health recommendations.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#05140f",
+    "theme_color": "#1B4332",
+    "orientation": "portrait",
+    "icons": [
+      {
+        "src": "icon-192.png",
+        "type": "image/png",
+        "sizes": "192x192"
+      }
+    ]
+  }

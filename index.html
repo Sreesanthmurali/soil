@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ml">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>സ്മാർട്ട് മണ്ണ് (Smart Soil App)</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1B4332">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🌿</span>
+                <h1>SoilSense Edge</h1>
+            </div>
+            <button id="syncCloudBtn" class="icon-btn" title="ക്ലൗഡിലേക്ക് സിങ്ക് ചെയ്യുക (Cloud Sync)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Main Content Scroll Area -->
+        <main class="app-content">
+
+            <!-- Connection Section -->
+            <section class="card connection-card">
+                <h2>ഹാർഡ്‌വെയർ ബന്ധിപ്പിക്കുക</h2>
+                <p>സെൻസർ ഡാറ്റ ലഭിക്കാനായി ESP32 ഉപകരണവുമായി ബന്ധിപ്പിക്കുക.</p>
+
+                <div class="connection-buttons">
+                    <button id="btnBluetooth" class="primary-btn bt-color">
+                        <span class="btn-icon">🔵</span> Bluetooth വഴി
+                    </button>
+                    <button id="btnWifi" class="primary-btn wifi-color">
+                        <span class="btn-icon">📶</span> Wi-Fi വഴി (Local IP)
+                    </button>
+                </div>
+
+                <input type="text" id="wifiIpInput" class="hidden-input" placeholder="ESP32 IP e.g. 192.168.1.10">
+
+                <div id="connStatus" class="status-indicator">
+                    <span class="dot red"></span> ബന്ധിപ്പിച്ചിട്ടില്ല (Disconnected)
+                </div>
+            </section>
+
+            <!-- Sensor Data Display -->
+            <section class="card sensor-card" id="sensorSection">
+                <h3>നിങ്ങളുടെ മണ്ണ് (Current Data)</h3>
+
+                <div class="sensor-grid">
+                    <div class="metric">
+                        <div class="val" id="valN">--</div>
+                        <div class="lbl">Nitrogen (N)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="val" id="valP">--</div>
+                        <div class="lbl">Phosphorus (P)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="val" id="valK">--</div>
+                        <div class="lbl">Potassium (K)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="val" id="valTemp">--</div>
+                        <div class="lbl">Temp (°C)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="val" id="valPh">--</div>
+                        <div class="lbl">pH</div>
+                    </div>
+                    <div class="metric">
+                        <div class="val" id="valMoist">--</div>
+                        <div class="lbl">Moisture %</div>
+                    </div>
+                </div>
+
+                <button id="analyzeManuallyBtn" class="primary-btn w-100 mt-2">വിശകലനം ഓർമ്മിപ്പിക്കുക
+                    (Analyze)</button>
+            </section>
+
+            <!-- Recommendation Result -->
+            <section class="card result-card hidden" id="resultSection">
+                <div class="result-header">
+                    <h3>പരിശോധനാ ഫലം (Result)</h3>
+                    <button id="ttsBtn" class="icon-btn tts-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="result-content">
+                    <div class="rec-item">
+                        <span class="rec-icon">🌾</span>
+                        <div class="rec-text">
+                            <span class="rec-label">അനുയോജ്യമായ വിള:</span>
+                            <span class="rec-value" id="outCrop">--</span>
+                        </div>
+                    </div>
+                    <div class="rec-item">
+                        <span class="rec-icon">🧪</span>
+                        <div class="rec-text">
+                            <span class="rec-label">വളപ്രയോഗം:</span>
+                            <span class="rec-value sub" id="outFert">--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="card history-card" id="historySection">
+                <h3>നാൾവഴി (History)</h3>
+                <div id="historyList" class="history-list">
+                    <!-- Populated via JS -->
+                    <div class="empty-state">മുമ്പത്തെ പരിശോധനകൾ ലഭ്യമല്ല.</div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Mobile -->
+        <nav class="bottom-nav">
+            <a href="#" class="b-nav-item active">
+                <span class="icon">🏠</span>
+                <span>ഹോം</span>
+            </a>
+            <a href="#historySection" class="b-nav-item">
+                <span class="icon">📋</span>
+                <span>നാൾവഴി</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
